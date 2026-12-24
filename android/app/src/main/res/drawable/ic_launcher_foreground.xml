@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Scaled cleanly inside Android's 66x66 adaptive-icon safe zone -->
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="0.86"
+        android:scaleY="0.86">
+
+        <!-- Magnifying glass handle (Search & Fetch URL) -->
+        <path
+            android:pathData="M68,68 L83,83"
+            android:strokeWidth="9"
+            android:strokeLineCap="round">
+            <aapt:attr name="android:strokeColor">
+                <gradient
+                    android:startX="24"
+                    android:startY="24"
+                    android:endX="84"
+                    android:endY="84"
+                    android:type="linear">
+                    <item android:color="#FF38BDF8" android:offset="0.0" />
+                    <item android:color="#FF818CF8" android:offset="0.5" />
+                    <item android:color="#FF34D399" android:offset="1.0" />
+                </gradient>
+            </aapt:attr>
+        </path>
+
+        <!-- Main Lens Interior (Terminal Window) -->
+        <path
+            android:fillColor="#FF090E1A"
+            android:pathData="M49,24 A25,25 0 1,0 49,74 A25,25 0 1,0 49,24 Z" />
+
+        <!-- Main Lens Rim -->
+        <path
+            android:pathData="M49,24 A25,25 0 1,0 49,74 A25,25 0 1,0 49,24 Z"
+            android:strokeWidth="6">
+            <aapt:attr name="android:strokeColor">
+                <gradient
+                    android:startX="24"
+                    android:startY="24"
+                    android:endX="84"
+                    android:endY="84"
+                    android:type="linear">
+                    <item android:color="#FF38BDF8" android:offset="0.0" />
+                    <item android:color="#FF818CF8" android:offset="0.5" />
+                    <item android:color="#FF34D399" android:offset="1.0" />
+                </gradient>
+            </aapt:attr>
+        </path>
+
+        <!-- Terminal > chevron (Code Runner) -->
+        <path
+            android:pathData="M36,41 L46,49 L36,57"
+            android:strokeColor="#FF34D399"
+            android:strokeWidth="5"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+
+        <!-- Terminal _ cursor bar -->
+        <path
+            android:pathData="M50,57 L62,57"
+            android:strokeColor="#FF38BDF8"
+            android:strokeWidth="5"
+            android:strokeLineCap="round" />
+
+        <!-- Live MCP connector spark dots -->
+        <path
+            android:pathData="M68,31 L73,27"
+            android:strokeColor="#FF34D399"
+            android:strokeWidth="2.4"
+            android:strokeLineCap="round" />
+        <path
+            android:fillColor="#FF34D399"
+            android:pathData="M73,22 A5,5 0 1,0 73,32 A5,5 0 1,0 73,22 Z" />
+        <path
+            android:fillColor="#FF38BDF8"
+            android:pathData="M82,33 A3.2,3.2 0 1,0 82,39.4 A3.2,3.2 0 1,0 82,33 Z" />
+    </group>
+</vector>
