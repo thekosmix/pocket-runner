@@ -1,0 +1,99 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build Signed APK & Desktop Binaries
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: mcpd/go.mod
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Verify Go vet & tests
+        working-directory: mcpd
+        run: |
+          go vet ./...
+          go test -v -short -timeout 2m ./...
+
+      - name: Cross-compile libmcpd.so (Android arm64) and desktop mcpd binaries
+        working-directory: mcpd
+        run: |
+          mkdir -p ../dist ../android/app/src/main/jniLibs/arm64-v8a
+          TAG="${GITHUB_REF_NAME}"
+
+          CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -ldflags="-s -w" \
+            -o ../android/app/src/main/jniLibs/arm64-v8a/libmcpd.so ./cmd/mcpd
+
+          for target in "linux/amd64" "linux/arm64" "darwin/arm64" "windows/amd64"; do
+            GOOS="${target%/*}"
+            GOARCH="${target#*/}"
+            EXT=""
+            if [ "$GOOS" = "windows" ]; then EXT=".exe"; fi
+            OUT="../dist/pocket-runner-mcpd-${TAG}-${GOOS}-${GOARCH}${EXT}"
+            CGO_ENABLED=0 GOOS="$GOOS" GOARCH="$GOARCH" go build -ldflags="-s -w" -o "$OUT" ./cmd/mcpd
+          done
+
+      - name: Decode Android release keystore (if configured)
+        id: keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 --decode > /tmp/pocket-runner-release.jks
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::ANDROID_KEYSTORE_BASE64 secret not set; falling back to debug APK."
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build Android APK
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ steps.keystore.outputs.signed == 'true' && '/tmp/pocket-runner-release.jks' || '' }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          TAG="${GITHUB_REF_NAME}"
+          VERSION_NAME="${TAG#v}"
+          VERSION_CODE="${GITHUB_RUN_NUMBER:-1}"
+          if [ "${{ steps.keystore.outputs.signed }}" = "true" ]; then
+            ./gradlew assembleRelease --no-daemon \
+              -PversionName="$VERSION_NAME" \
+              -PversionCode="$VERSION_CODE"
+            cp app/build/outputs/apk/release/app-release.apk "../dist/pocket-runner-${TAG}-arm64.apk"
+          else
+            ./gradlew assembleDebug --no-daemon \
+              -PversionName="$VERSION_NAME" \
+              -PversionCode="$VERSION_CODE"
+            cp app/build/outputs/apk/debug/app-debug.apk "../dist/pocket-runner-${TAG}-arm64-debug.apk"
+          fi
+
+      - name: Cleanup keystore & generate SHA-256 checksums
+        if: always()
+        run: |
+          rm -f /tmp/pocket-runner-release.jks
+          if [ -d dist ] && [ "$(ls -A dist)" ]; then
+            (cd dist && sha256sum * > SHA256SUMS.txt)
+          fi
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true

@@ -6,8 +6,10 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-// Read optional gitignored ../.env (at repo root) to seed default search provider config into BuildConfig
+// Read optional gitignored ../.env (at repo root) ONLY for local debug builds.
+// Release builds and CI builds NEVER embed local .env API keys into the APK.
 fun loadRepoDotEnv(): Map<String, String> {
+    if (System.getenv("CI").equals("true", ignoreCase = true)) return emptyMap()
     val map = mutableMapOf<String, String>()
     val envFile = File(rootProject.projectDir.parentFile, ".env")
     if (!envFile.exists()) return map
@@ -29,6 +31,11 @@ fun quoteForBuildConfig(v: String?): String {
 }
 
 val repoEnv = loadRepoDotEnv()
+val releaseKeystorePath = System.getenv("ANDROID_KEYSTORE_PATH") ?: ""
+val hasReleaseSigning = releaseKeystorePath.isNotBlank() && File(releaseKeystorePath).exists()
+
+val propVersionName = (project.findProperty("versionName") as String?)?.trim()?.takeIf { it.isNotEmpty() }
+val propVersionCode = (project.findProperty("versionCode") as String?)?.trim()?.toIntOrNull()
 
 android {
     namespace = "dev.pocketrunner"
@@ -38,23 +45,46 @@ android {
         applicationId = "dev.pocketrunner"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.3.0"
+        versionCode = propVersionCode ?: 5
+        versionName = propVersionName ?: "1.3.1"
 
-        buildConfigField("String", "DEFAULT_SEARCH_PROVIDER", quoteForBuildConfig(repoEnv["SEARCH_PROVIDER"]))
-        buildConfigField("String", "DEFAULT_TAVILY_API_KEY", quoteForBuildConfig(repoEnv["TAVILY_API_KEY"]))
-        buildConfigField("String", "DEFAULT_SERPER_API_KEY", quoteForBuildConfig(repoEnv["SERPER_API_KEY"]))
-        buildConfigField("String", "DEFAULT_BRAVE_API_KEY", quoteForBuildConfig(repoEnv["BRAVE_API_KEY"]))
-        buildConfigField("String", "DEFAULT_SEARXNG_URL", quoteForBuildConfig(repoEnv["SEARXNG_URL"]))
+        // Safe empty defaults so release builds never leak local .env secrets
+        buildConfigField("String", "DEFAULT_SEARCH_PROVIDER", "\"\"")
+        buildConfigField("String", "DEFAULT_TAVILY_API_KEY", "\"\"")
+        buildConfigField("String", "DEFAULT_SERPER_API_KEY", "\"\"")
+        buildConfigField("String", "DEFAULT_BRAVE_API_KEY", "\"\"")
+        buildConfigField("String", "DEFAULT_SEARXNG_URL", "\"\"")
 
         ndk {
             abiFilters += listOf("arm64-v8a")
         }
     }
 
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = File(releaseKeystorePath)
+                storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD") ?: ""
+                keyAlias = System.getenv("ANDROID_KEY_ALIAS") ?: ""
+                keyPassword = System.getenv("ANDROID_KEY_PASSWORD") ?: ""
+            }
+        }
+    }
+
     buildTypes {
+        debug {
+            // Local developer convenience only (skipped when CI=true)
+            buildConfigField("String", "DEFAULT_SEARCH_PROVIDER", quoteForBuildConfig(repoEnv["SEARCH_PROVIDER"]))
+            buildConfigField("String", "DEFAULT_TAVILY_API_KEY", quoteForBuildConfig(repoEnv["TAVILY_API_KEY"]))
+            buildConfigField("String", "DEFAULT_SERPER_API_KEY", quoteForBuildConfig(repoEnv["SERPER_API_KEY"]))
+            buildConfigField("String", "DEFAULT_BRAVE_API_KEY", quoteForBuildConfig(repoEnv["BRAVE_API_KEY"]))
+            buildConfigField("String", "DEFAULT_SEARXNG_URL", quoteForBuildConfig(repoEnv["SEARXNG_URL"]))
+        }
         release {
             isMinifyEnabled = false
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 

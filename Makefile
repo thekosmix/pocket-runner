@@ -1,6 +1,7 @@
-.PHONY: check test test-short vet build-desktop build-android-core apk install clean
+.PHONY: check test test-short vet build-desktop build-android-core apk apk-release install clean
 
 ANDROID_JNI_DIR := android/app/src/main/jniLibs/arm64-v8a
+GRADLE := ./gradlew
 
 vet:
 	cd mcpd && go vet ./...
@@ -23,7 +24,10 @@ build-android-core: check
 	ls -lh $(ANDROID_JNI_DIR)/libmcpd.so
 
 apk: build-android-core
-	cd android && ANDROID_HOME=$${ANDROID_HOME:-$$HOME/sdk} gradle assembleDebug
+	cd android && ANDROID_HOME=$${ANDROID_HOME:-$$HOME/sdk} $(GRADLE) assembleDebug
+
+apk-release: build-android-core
+	cd android && ANDROID_HOME=$${ANDROID_HOME:-$$HOME/sdk} $(GRADLE) assembleRelease
 
 install: apk
 	adb install -r android/app/build/outputs/apk/debug/app-debug.apk

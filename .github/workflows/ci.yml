@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  go-checks:
+    name: Go Vet & Containment Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: mcpd/go.mod
+      - name: Vet
+        working-directory: mcpd
+        run: go vet ./...
+      - name: Short tests (containment, SSRF, MCP, auth, built-in runners)
+        working-directory: mcpd
+        run: go test -v -short -timeout 2m ./...
+      - name: Cross-compile libmcpd.so (arm64)
+        working-directory: mcpd
+        run: |
+          mkdir -p ../android/app/src/main/jniLibs/arm64-v8a
+          CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -ldflags="-s -w" -o ../android/app/src/main/jniLibs/arm64-v8a/libmcpd.so ./cmd/mcpd
+      - name: Upload libmcpd.so for Android build
+        uses: actions/upload-artifact@v4
+        with:
+          name: libmcpd-arm64
+          path: android/app/src/main/jniLibs/arm64-v8a/libmcpd.so
+
+  android-build:
+    name: Android APK Build
+    needs: go-checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download libmcpd.so
+        uses: actions/download-artifact@v4
+        with:
+          name: libmcpd-arm64
+          path: android/app/src/main/jniLibs/arm64-v8a
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Assemble Debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
