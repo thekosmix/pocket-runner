@@ -2,7 +2,7 @@
 
 A lightweight, self-contained **sideloaded Android app** (zero Termux, zero file uploader, zero storage permissions) that turns an Android phone into a **strictly contained Online Compiler & Streamable-HTTP MCP server** on your local Wi-Fi (`http://192.168.x.x:8090`).
 
-Designed to pair directly with **OlliteRT** / **OlliteRT-WebUI**, **`../go-local-mcp`**, or any local LLM client that needs safe code execution and web lookup tools on a small mobile footprint.
+Designed to pair directly with **OlliteRT** / **OlliteRT-WebUI**, [go-local-mcp](https://github.com/thekosmix/go-local-mcp), or any local LLM client that needs safe code execution and web lookup tools on a small mobile footprint.
 
 ---
 
@@ -262,11 +262,3 @@ Tap **Copy OlliteRT-WebUI MCP JSON** in the Pocket Runner **Server** tab and pas
 }
 ```
 
-### Connecting `../go-local-mcp` Over LAN (Optional)
-```bash
-cd ../go-local-mcp
-go test -v ./...
-POCKET_RUNNER_URL="http://192.168.1.42:8090" \
-POCKET_RUNNER_TOKEN="<token>" \
-PORT=8088 go run .
-```
