@@ -38,12 +38,10 @@ jobs:
           CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -ldflags="-s -w" \
             -o ../android/app/src/main/jniLibs/arm64-v8a/libmcpd.so ./cmd/mcpd
 
-          for target in "linux/amd64" "linux/arm64" "darwin/arm64" "windows/amd64"; do
+          for target in "linux/amd64" "linux/arm64" "darwin/arm64"; do
             GOOS="${target%/*}"
             GOARCH="${target#*/}"
-            EXT=""
-            if [ "$GOOS" = "windows" ]; then EXT=".exe"; fi
-            OUT="../dist/pocket-runner-mcpd-${TAG}-${GOOS}-${GOARCH}${EXT}"
+            OUT="../dist/pocket-runner-mcpd-${TAG}-${GOOS}-${GOARCH}"
             CGO_ENABLED=0 GOOS="$GOOS" GOARCH="$GOARCH" go build -ldflags="-s -w" -o "$OUT" ./cmd/mcpd
           done
 

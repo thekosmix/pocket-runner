@@ -106,7 +106,7 @@ flowchart TB
 3. *(Optional)* Open the **Packs** tab to install **Python 3.12**, **PHP 8.2**, or **Ruby 3.2** (SHA-256 verified).
 4. Tap **Copy OlliteRT-WebUI MCP JSON** in the **Server** tab and paste it straight into **[OlliteRT-WebUI](https://github.com/thekosmix/OlliteRT-WebUI)**'s **Connect Pocket Runner** onboarding card (or **MCP → Import JSON**).
 
-> Want to run `mcpd` on Linux, macOS, or Windows without an Android phone? Grab a prebuilt `pocket-runner-mcpd-*` binary from **[GitHub Releases](https://github.com/thekosmix/pocket-runner/releases)**!
+> Want to run `mcpd` on Linux or macOS without an Android phone? Grab a prebuilt `pocket-runner-mcpd-*` binary from **[GitHub Releases](https://github.com/thekosmix/pocket-runner/releases)**!
 
 ---
 
