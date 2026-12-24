@@ -11,6 +11,14 @@ Designed as the flagship companion to **[OlliteRT-WebUI](https://github.com/thek
 
 ---
 
+## Screenshots
+
+| Server & MCP Pairing | In-App Playground | On-Demand WASI Packs | Live Execution & MCP Logs |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/01-server.png" alt="Pocket Runner Server tab" width="210" /> | <img src="docs/screenshots/02-playground.png" alt="Pocket Runner Playground tab" width="210" /> | <img src="docs/screenshots/03-packs.png" alt="Pocket Runner Runtime Packs tab" width="210" /> | <img src="docs/screenshots/04-logs.png" alt="Pocket Runner Live Logs tab" width="210" /> |
+
+---
+
 ## Supported Runtimes & Tools
 
 ### Built-In Languages (Instant, Zero Extra Downloads)
